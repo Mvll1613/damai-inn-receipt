@@ -30,6 +30,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   return {
     getReceiptList,
     receiptList,
+    receiptPagination,
     addReceipt
   }
 })

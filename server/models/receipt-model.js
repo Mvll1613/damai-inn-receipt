@@ -1,56 +1,34 @@
 import pool from '../db-connect.js'
 
+const SORTABLE_COLUMNS = ['id', 'guest_name', 'created_date']
+const DEFAULT_SORT_COLUMN = 'created_date'
+
 const Receipt = {
     // Get all receipts
-    async getAll (sort = 'created_date', page = 1, limit = 10, guestName = '', createdDate = '') {
+    async getAll ({ sort, order, page = 1, limit = 10, guestName, createdDate }) {
         const offset = (page - 1) * limit
+        const { whereClause, params } = buildFilterClause(guestName, createdDate)
 
-        let query = 'SELECT * FROM receipts'
-        const params = []
-        const conditions = []
+        // ORDER BY can't use bind parameters, so the column is checked against a whitelist.
+        // The id tiebreaker keeps rows from repeating or going missing across pages.
+        const sortColumn = SORTABLE_COLUMNS.includes(sort) ? sort : DEFAULT_SORT_COLUMN
+        const sortDirection = order === 'asc' ? 'ASC' : 'DESC'
 
-        if (guestName) {
-            console.log('test')
-            conditions.push('guest_name ILIKE $' + (params.length + 1))
-            params.push(`%${guestName}%`)
-        }
-
-        if (createdDate) {
-            conditions.push('created_date::text ILIKE $' + (params.length + 1))
-            params.push(`%${createdDate}%`)
-        }
-
-        if (conditions.length > 0) {
-            query += ' WHERE ' + conditions.join(' AND ')
-        }
-
-        query += ' ORDER BY $' + (params.length + 1) + ' DESC LIMIT $' + (params.length + 2) + ' OFFSET $' + (params.length + 3)
-        params.push(sort, limit, offset)
-
-        const result = await pool.query(query, params)
+        const query = `
+            SELECT * FROM receipts
+            ${whereClause}
+            ORDER BY ${sortColumn} ${sortDirection}, id ${sortDirection}
+            LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+        `
+        const result = await pool.query(query, [...params, limit, offset])
         return result.rows
     },
 
     // Get total count of receipts
-    async getCount (guestName = '', createdDate = '') {
-        let query = 'SELECT COUNT(*) FROM receipts'
-        const params = []
-        const conditions = []
+    async getCount ({ guestName, createdDate }) {
+        const { whereClause, params } = buildFilterClause(guestName, createdDate)
 
-        if (guestName) {
-            conditions.push('guest_name ILIKE $' + (params.length + 1))
-            params.push(`%${guestName}%`)
-        }
-
-        if (createdDate) {
-            conditions.push('created_date::text ILIKE $' + (params.length + 1))
-            params.push(`%${createdDate}%`)
-        }
-
-        if (conditions.length > 0) {
-            query += ' WHERE ' + conditions.join(' AND ')
-        }
-
+        const query = `SELECT COUNT(*) FROM receipts ${whereClause}`
         const result = await pool.query(query, params)
         return parseInt(result.rows[0].count)
     },
@@ -83,6 +61,24 @@ const Receipt = {
             client.release()
         }
     }
+}
+
+function buildFilterClause (guestName, createdDate) {
+    const conditions = []
+    const params = []
+
+    if (guestName) {
+        params.push(`%${guestName}%`)
+        conditions.push(`guest_name ILIKE $${params.length}`)
+    }
+
+    if (createdDate) {
+        params.push(`%${createdDate}%`)
+        conditions.push(`created_date::text ILIKE $${params.length}`)
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+    return { whereClause, params }
 }
 
 async function handleReceiptItems (client, receiptId, receiptData) {

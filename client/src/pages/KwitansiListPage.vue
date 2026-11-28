@@ -11,11 +11,14 @@
       />
     </div>
 
-    <KwitansiList @on-filter-change="fetchReceiptList" />
+    <KwitansiList
+      @on-filter-change="onFilterChange"
+      @on-sort-change="onSortChange"
+    />
 
     <Paginator
       v-if="receiptPagination?.totalRecords > 10"
-      :page="pagination.page"
+      :first="firstRecordIndex"
       :rows="pagination.limit"
       :total-records="receiptPagination?.totalRecords"
       :rows-per-page-options="[10, 50, 100]"
@@ -25,7 +28,7 @@
 </template>
 
 <script setup>
-  import { onMounted, reactive, watch } from 'vue'
+  import { computed, onMounted, reactive, ref } from 'vue'
   import { useRouter } from 'vue-router'
   import { storeToRefs } from 'pinia'
   import { useReceiptStore } from '@/stores/receiptStore'
@@ -42,27 +45,40 @@
     page: 1,
     limit: 10
   })
-  
+  const activeFilters = ref({})
+  const activeSort = ref({})
+
+  const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.limit)
+
   const handleCreateReceipt = () => {
     router.push('/kwitansi/add')
   }
 
+  const fetchReceiptList = () => {
+    getReceiptList({
+      ...pagination,
+      ...activeFilters.value,
+      ...activeSort.value
+    })
+  }
+
   const onPageChange = (event) => {
     pagination.page = event.page + 1
-  }
-
-  const fetchReceiptList = (filters) => {
-    let payload = {
-      ...pagination,
-      ...filters
-    }
-
-    getReceiptList(payload)
-  }
-
-  watch(() => pagination.page, () => {
+    pagination.limit = event.rows
     fetchReceiptList()
-  })
+  }
+
+  const onFilterChange = (filters) => {
+    activeFilters.value = filters
+    pagination.page = 1
+    fetchReceiptList()
+  }
+
+  const onSortChange = (sort) => {
+    activeSort.value = sort
+    pagination.page = 1
+    fetchReceiptList()
+  }
 
   onMounted(() => {
     fetchReceiptList()

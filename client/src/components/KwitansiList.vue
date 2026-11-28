@@ -2,9 +2,11 @@
   <div class="kwitansi-list">
     <DataTable
       v-model:filters="filters"
+      lazy
       filterDisplay="row"
       :value="receiptList"
       @update:filters="onFilterChange"
+      @sort="onSortChange"
     >
       <template #empty>
         Tidak ada data
@@ -105,9 +107,11 @@
   import IconField from 'primevue/iconfield'
   import InputIcon from 'primevue/inputicon'
 
+  const ASCENDING_SORT_ORDER = 1
+
   const { receiptList } = storeToRefs(useReceiptStore())
 
-  const emit = defineEmits(['on-filter-change'])
+  const emit = defineEmits(['on-filter-change', 'on-sort-change'])
 
   const filters = ref({
     created_date: {
@@ -153,6 +157,13 @@
 
   const onFilterChange = () => {
     emit('on-filter-change', buildFilterPayload.value)
+  }
+
+  const onSortChange = (event) => {
+    emit('on-sort-change', {
+      sort: event.sortField,
+      order: event.sortOrder === ASCENDING_SORT_ORDER ? 'asc' : 'desc'
+    })
   }
 </script>
 
