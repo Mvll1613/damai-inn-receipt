@@ -25,6 +25,19 @@ export const validateReceipt = (req, res, next) => {
     next()
 }
 
+export const validateReceiptId = (req, res, next) => {
+    const receiptId = Number(req.params.id)
+
+    if (!Number.isInteger(receiptId) || receiptId < 1) {
+        const error = new Error()
+        error.errorMessage = ['Nomor kwitansi tidak valid.']
+        error.statusCode = 400
+        return next(error)
+    }
+
+    next()
+}
+
 const validateReceiptData = data => {
     if (!Array.isArray(data) || data.length === 0) { return false }
 

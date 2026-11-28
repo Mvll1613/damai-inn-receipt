@@ -33,24 +33,48 @@ const Receipt = {
         return parseInt(result.rows[0].count)
     },
 
+    // Get a receipt with its items, shaped like the add/correct request body
+    async getById (id) {
+        const receiptQuery = `
+            SELECT
+                id,
+                created_date AS "createdDate",
+                guest_name AS "guestName",
+                voided_at AS "voidedAt",
+                replaced_by_id AS "replacedById"
+            FROM receipts
+            WHERE id = $1
+        `
+        const receiptResult = await pool.query(receiptQuery, [id])
+        const receipt = receiptResult.rows[0]
+
+        if (!receipt) return null
+
+        const itemsQuery = `
+            SELECT
+                room_number AS "roomNumber",
+                room_type AS "roomType",
+                check_in AS "checkIn",
+                check_out AS "checkOut",
+                price_per_night AS "pricePerNight",
+                stay_duration AS "stayDuration",
+                extra_beds AS "extraBeds"
+            FROM receipt_items
+            WHERE receipt_id = $1
+            ORDER BY id
+        `
+        const itemsResult = await pool.query(itemsQuery, [id])
+
+        return { ...receipt, receiptData: itemsResult.rows }
+    },
+
     // Insert receipt
     async addReceipt (receipt) {
-        const { createdDate, guestName, receiptData } = receipt
-
         const client = await pool.connect()
 
         try {
             await client.query('BEGIN')
-            
-            const receiptQuery = `
-                INSERT INTO receipts (created_date, guest_name)
-                VALUES ($1, $2)
-                RETURNING id
-            `
-            const receiptResult = await client.query(receiptQuery, [createdDate, guestName])
-            const receiptId = receiptResult.rows[0].id
-            
-            await handleReceiptItems(client, receiptId, receiptData)
+            const receiptId = await insertReceipt(client, receipt)
             await client.query('COMMIT')
 
             return { id: receiptId }
@@ -60,7 +84,60 @@ const Receipt = {
         } finally {
             client.release()
         }
+    },
+
+    // Issue a replacement receipt and void the original, since issued receipts can't be edited
+    async correctReceipt (originalId, receipt) {
+        const client = await pool.connect()
+
+        try {
+            await client.query('BEGIN')
+
+            // Lock and check the original before inserting, so a rejected correction doesn't use up a receipt number
+            const originalQuery = 'SELECT id FROM receipts WHERE id = $1 AND voided_at IS NULL FOR UPDATE'
+            const originalResult = await client.query(originalQuery, [originalId])
+
+            if (originalResult.rowCount === 0) {
+                await client.query('ROLLBACK')
+                return null
+            }
+
+            const receiptId = await insertReceipt(client, receipt)
+
+            const voidQuery = 'UPDATE receipts SET voided_at = NOW(), replaced_by_id = $1 WHERE id = $2'
+            await client.query(voidQuery, [receiptId, originalId])
+            await client.query('COMMIT')
+
+            return { id: receiptId }
+        } catch (error) {
+            await client.query('ROLLBACK')
+            throw error
+        } finally {
+            client.release()
+        }
+    },
+
+    // Void receipt
+    async voidReceipt (id) {
+        const query = 'UPDATE receipts SET voided_at = NOW() WHERE id = $1 AND voided_at IS NULL'
+        const result = await pool.query(query, [id])
+        return result.rowCount > 0
     }
+}
+
+async function insertReceipt (client, receipt) {
+    const { createdDate, guestName, receiptData } = receipt
+
+    const receiptQuery = `
+        INSERT INTO receipts (created_date, guest_name)
+        VALUES ($1, $2)
+        RETURNING id
+    `
+    const receiptResult = await client.query(receiptQuery, [createdDate, guestName])
+    const receiptId = receiptResult.rows[0].id
+
+    await handleReceiptItems(client, receiptId, receiptData)
+    return receiptId
 }
 
 function buildFilterClause (guestName, createdDate) {

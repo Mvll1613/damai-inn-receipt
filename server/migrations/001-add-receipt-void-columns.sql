@@ -1,0 +1,3 @@
+ALTER TABLE receipts
+    ADD COLUMN IF NOT EXISTS voided_at TIMESTAMP,
+    ADD COLUMN IF NOT EXISTS replaced_by_id INTEGER REFERENCES receipts(id);

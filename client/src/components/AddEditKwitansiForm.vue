@@ -16,6 +16,7 @@
               iconDisplay="input"
               dateFormat="dd MM yy"
               placeholder="Pilih tanggal"
+              :disabled="disabled"
             />
           </div>
           <div class="recipient-detail__container">
@@ -23,13 +24,15 @@
             <InputText
               v-model="formData.guestName"
               placeholder="Nama lengkap"
+              :disabled="disabled"
             />
           </div>
         </div>
       </div>
-  
+
       <KwitansiInputTable
         :receipt-data="formData.receiptData"
+        :disabled="disabled"
       />
     </div>
 
@@ -49,7 +52,8 @@
   import KwitansiPriceSummary from './KwitansiPriceSummary.vue'
 
   const props = defineProps({
-    formData: Object
+    formData: Object,
+    disabled: Boolean
   })
 
   const formData = toRef(props, 'formData')

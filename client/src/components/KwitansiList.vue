@@ -3,10 +3,12 @@
     <DataTable
       v-model:filters="filters"
       lazy
+      rowHover
       filterDisplay="row"
       :value="receiptList"
       @update:filters="onFilterChange"
       @sort="onSortChange"
+      @row-click="emit('on-row-click', $event.data)"
     >
       <template #empty>
         Tidak ada data
@@ -17,7 +19,7 @@
         sortable
       >
         <template #body="{ data }">
-          {{ formatId(data.id) }}
+          {{ formatReceiptNumber(data.id) }}
         </template>
       </Column>
 
@@ -69,22 +71,39 @@
         </template>
       </Column>
 
+      <Column header="Status">
+        <template #body="{ data }">
+          <KwitansiStatusTag
+            :voided-at="data.voided_at"
+            :replaced-by-id="data.replaced_by_id"
+          />
+        </template>
+      </Column>
+
       <Column
         class="action-column"
         field="name"
         header="Aksi"
       >
-        <template #body>
-          <Button
-            icon="pi pi-trash"
-            variant="text"
-            severity="danger"
-          />
-          <Button
-            icon="pi pi-pencil"
-            variant="text"
-            severity="info"
-          />
+        <template #body="{ data }">
+          <template v-if="!data.voided_at">
+            <Button
+              v-tooltip.top="'Batalkan kwitansi'"
+              aria-label="Batalkan kwitansi"
+              icon="pi pi-ban"
+              variant="text"
+              severity="danger"
+              @click="emit('on-void-click', data)"
+            />
+            <Button
+              v-tooltip.top="'Koreksi kwitansi'"
+              aria-label="Koreksi kwitansi"
+              icon="pi pi-pencil"
+              variant="text"
+              severity="info"
+              @click="emit('on-correct-click', data)"
+            />
+          </template>
         </template>
       </Column>
     </DataTable>
@@ -97,6 +116,7 @@
   import { useReceiptStore } from '@/stores/receiptStore'
   import { FilterMatchMode } from '@primevue/core/api'
   import { toDateString } from '@/utils/time-formats'
+  import { formatReceiptNumber } from '@/utils/receipt-formats'
 
 
   import DataTable from 'primevue/datatable'
@@ -106,12 +126,19 @@
   import InputText from 'primevue/inputtext'
   import IconField from 'primevue/iconfield'
   import InputIcon from 'primevue/inputicon'
+  import KwitansiStatusTag from './KwitansiStatusTag.vue'
 
   const ASCENDING_SORT_ORDER = 1
 
   const { receiptList } = storeToRefs(useReceiptStore())
 
-  const emit = defineEmits(['on-filter-change', 'on-sort-change'])
+  const emit = defineEmits([
+    'on-filter-change',
+    'on-sort-change',
+    'on-void-click',
+    'on-correct-click',
+    'on-row-click'
+  ])
 
   const filters = ref({
     created_date: {
@@ -137,10 +164,6 @@
     return rawFilters
   })
   
-  const formatId = (id) => {
-    return `DI-${id}`
-  }
-
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('id-ID', {
       year: 'numeric',
@@ -176,6 +199,9 @@
   }
   :deep(.p-iconfield) {
     width: fit-content;
+  }
+  :deep(.p-datatable-tbody > tr:not(.p-datatable-empty-message)) {
+    cursor: pointer;
   }
 
   .cursor-pointer {

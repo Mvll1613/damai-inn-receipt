@@ -11,7 +11,7 @@
       label="Kembali"
       severity="primary"
       variant="text"
-      @click="goToLandingPage"
+      @click="goBack"
     />
 
     <img
@@ -32,9 +32,11 @@
   const router = useRouter()
 
   const isLandingPage = computed(() => route.name === 'LandingPage')
+  const isListPage = computed(() => route.name === 'KwitansiListPage')
 
-  const goToLandingPage = () => {
-    router.push({ name: 'LandingPage' })
+  const goBack = () => {
+    const previousPageName = isListPage.value ? 'LandingPage' : 'KwitansiListPage'
+    router.push({ name: previousPageName })
   }
 </script>
 

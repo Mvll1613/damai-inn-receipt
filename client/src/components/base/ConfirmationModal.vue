@@ -42,7 +42,7 @@
   import Dialog from 'primevue/dialog'
   import Button from 'primevue/button'
 
-  const emit = defineEmits(['on-close'])
+  const emit = defineEmits(['on-close', 'on-confirm'])
   const props = defineProps({
     visibleModal: Boolean,
     modalType: String
@@ -61,7 +61,7 @@
 
   const handleConfirmClick = () => {
     if (modalType.value === 'cancel') {
-      router.push({ name: 'LandingPage' })
+      router.push({ name: 'KwitansiListPage' })
       return
     }
     emit('on-confirm')

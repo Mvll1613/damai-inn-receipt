@@ -14,6 +14,9 @@
     <KwitansiList
       @on-filter-change="onFilterChange"
       @on-sort-change="onSortChange"
+      @on-void-click="openVoidModal"
+      @on-correct-click="goToCorrectionPage"
+      @on-row-click="openReceipt"
     />
 
     <Paginator
@@ -25,6 +28,13 @@
       @page="onPageChange"
     />
   </div>
+
+  <ConfirmationModal
+    :visible-modal="visibleVoidModal"
+    modal-type="void"
+    @on-close="closeVoidModal"
+    @on-confirm="handleVoidConfirm"
+  />
 </template>
 
 <script setup>
@@ -36,9 +46,10 @@
   import Button from 'primevue/button'
   import Paginator from 'primevue/paginator'
   import KwitansiList from '@/components/KwitansiList.vue'
+  import ConfirmationModal from '@/components/base/ConfirmationModal.vue'
 
   const router = useRouter()
-  const { getReceiptList } = useReceiptStore()
+  const { getReceiptList, voidReceipt } = useReceiptStore()
   const { receiptPagination } = storeToRefs(useReceiptStore())
 
   const pagination = reactive({
@@ -47,6 +58,8 @@
   })
   const activeFilters = ref({})
   const activeSort = ref({})
+  const visibleVoidModal = ref(false)
+  const receiptToVoid = ref(null)
 
   const firstRecordIndex = computed(() => (pagination.page - 1) * pagination.limit)
 
@@ -77,6 +90,35 @@
   const onSortChange = (sort) => {
     activeSort.value = sort
     pagination.page = 1
+    fetchReceiptList()
+  }
+
+  const goToCorrectionPage = (receipt) => {
+    router.push({ name: 'CorrectKwitansiPage', params: { id: receipt.id } })
+  }
+
+  const openReceipt = (receipt) => {
+    if (!receipt.voided_at) {
+      goToCorrectionPage(receipt)
+      return
+    }
+
+    router.push({ name: 'KwitansiDetailPage', params: { id: receipt.id } })
+  }
+
+  const openVoidModal = (receipt) => {
+    receiptToVoid.value = receipt
+    visibleVoidModal.value = true
+  }
+
+  const closeVoidModal = () => {
+    visibleVoidModal.value = false
+    receiptToVoid.value = null
+  }
+
+  const handleVoidConfirm = async () => {
+    await voidReceipt(receiptToVoid.value.id)
+    closeVoidModal()
     fetchReceiptList()
   }
 

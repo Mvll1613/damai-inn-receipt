@@ -1,5 +1,8 @@
 <template>
-  <div class="add-row-btn">
+  <div
+    v-if="!disabled"
+    class="add-row-btn"
+  >
     <Button
       icon="pi pi-plus"
       size="small"
@@ -30,7 +33,7 @@
               />
             </div>
           </th>
-          <th>Aksi</th>
+          <th v-if="!disabled">Aksi</th>
         </tr>
   
         <!-- Input row -->
@@ -45,6 +48,7 @@
                   v-model="data.roomNumber"
                   placeholder="No. kamar"
                   fluid
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
@@ -59,6 +63,7 @@
                   optionValue="value"
                   placeholder="Pilih tipe kamar"
                   fluid
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
@@ -72,6 +77,7 @@
                   iconDisplay="input"
                   dateFormat="dd M yy"
                   placeholder="Pilih tanggal"
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
@@ -85,6 +91,7 @@
                   iconDisplay="input"
                   dateFormat="dd M yy"
                   placeholder="Pilih tanggal"
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
@@ -103,6 +110,7 @@
                   inputId="currency-indonesia"
                   currency="IDR"
                   locale="id-ID"
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
@@ -115,11 +123,15 @@
                   placeholder="Berapa extrabed?"
                   fluid
                   suffix=" pcs"
+                  :disabled="disabled"
                 />
               </template>
             </InputMessage>
           </td>
-          <td id="delete-btn">
+          <td
+            v-if="!disabled"
+            id="delete-btn"
+          >
             <Button
               icon="pi pi-trash"
               variant="text"
@@ -151,7 +163,8 @@
   const roomTypeOptions = constants.roomTypeOptions
 
   const props = defineProps({
-    receiptData: Object
+    receiptData: Object,
+    disabled: Boolean
   })
 
   const receiptData = toRef(props, 'receiptData')

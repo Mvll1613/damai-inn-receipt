@@ -36,6 +36,25 @@ const receiptController = {
         }
     },
 
+    async getDetail (req, res, next) {
+        try {
+            const receipt = await Receipt.getById(req.params.id)
+
+            if (!receipt) {
+                return next(createError(404, 'Kwitansi tidak ditemukan.'))
+            }
+
+            res.status(200).json({
+                code: 200,
+                success: true,
+                message: 'OK',
+                data: receipt
+            })
+        } catch (error) {
+            next(error)
+        }
+    },
+
     async addReceipt (req, res, next) {
         const { createdDate, guestName, receiptData } = req.body
 
@@ -53,7 +72,57 @@ const receiptController = {
         } catch (error) {
             next(error)
         }
+    },
+
+    async correctReceipt (req, res, next) {
+        const { createdDate, guestName, receiptData } = req.body
+
+        try {
+            const receipt = await Receipt.correctReceipt(req.params.id, {
+                createdDate,
+                guestName,
+                receiptData
+            })
+
+            if (!receipt) {
+                return next(createError(404, 'Kwitansi tidak ditemukan atau sudah dibatalkan.'))
+            }
+
+            res.status(200).json({
+                code: 200,
+                success: true,
+                message: 'OK',
+                data: receipt
+            })
+        } catch (error) {
+            next(error)
+        }
+    },
+
+    async voidReceipt (req, res, next) {
+        try {
+            const isVoided = await Receipt.voidReceipt(req.params.id)
+
+            if (!isVoided) {
+                return next(createError(404, 'Kwitansi tidak ditemukan atau sudah dibatalkan.'))
+            }
+
+            res.status(200).json({
+                code: 200,
+                success: true,
+                message: 'OK'
+            })
+        } catch (error) {
+            next(error)
+        }
     }
+}
+
+const createError = (statusCode, message) => {
+    const error = new Error(message)
+    error.statusCode = statusCode
+    error.errorMessage = [message]
+    return error
 }
 
 export default receiptController

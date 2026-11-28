@@ -18,6 +18,15 @@ export const useReceiptStore = defineStore('receipt', () => {
     }
   }
 
+  const getReceiptDetail = async (id) => {
+    try {
+      const res = await httpRequest.getDataViaApi(apiPath.getReceiptDetail(id))
+      return res?.data
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   const addReceipt = async (data) => {
     try {
       const res = await httpRequest.postDataViaApi(apiPath.addReceipt, data)
@@ -26,11 +35,32 @@ export const useReceiptStore = defineStore('receipt', () => {
       console.error(error)
     }
   }
-  
+
+  const correctReceipt = async (id, data) => {
+    try {
+      const res = await httpRequest.postDataViaApi(apiPath.correctReceipt(id), data)
+      return res
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  const voidReceipt = async (id) => {
+    try {
+      const res = await httpRequest.putDataViaApi(apiPath.voidReceipt(id))
+      return res
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   return {
     getReceiptList,
     receiptList,
     receiptPagination,
-    addReceipt
+    getReceiptDetail,
+    addReceipt,
+    correctReceipt,
+    voidReceipt
   }
 })

@@ -57,7 +57,7 @@
     receiptData: Object
   })
 
-  const receipts = toRef(props?.receiptData)
+  const receipts = toRef(props, 'receiptData')
 
   const totalRoomPrice = computed(() => {
     let result = receipts.value?.reduce((total, receipt) => {

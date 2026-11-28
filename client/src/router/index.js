@@ -19,6 +19,19 @@ const routes = [
         path: 'add',
         name: 'AddEditKwitansiPage',
         component: AddEditKwitansiPage,
+        meta: { mode: 'add' }
+      },
+      {
+        path: 'correct/:id',
+        name: 'CorrectKwitansiPage',
+        component: AddEditKwitansiPage,
+        meta: { mode: 'correct' }
+      },
+      {
+        path: 'detail/:id',
+        name: 'KwitansiDetailPage',
+        component: AddEditKwitansiPage,
+        meta: { mode: 'view' }
       },
       {
         path: 'list',
