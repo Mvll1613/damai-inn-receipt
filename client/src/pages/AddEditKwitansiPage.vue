@@ -40,6 +40,11 @@
     @on-close="toggleConfirmationModal"
     @on-confirm="handleConfirm"
   />
+
+  <KwitansiPrint
+    v-if="isCorrectionMode && loadedReceipt"
+    :receipt="loadedReceipt"
+  />
 </template>
 
 <script setup>
@@ -52,6 +57,7 @@
 
   import Button from 'primevue/button'
   import AddEditKwitansiForm from '@/components/AddEditKwitansiForm.vue'
+  import KwitansiPrint from '@/components/KwitansiPrint.vue'
   import KwitansiStatusTag from '@/components/KwitansiStatusTag.vue'
   import ConfirmationModal from '@/components/base/ConfirmationModal.vue'
 
@@ -73,6 +79,7 @@
   })
 
   const loadedReceipt = ref(null)
+  const savedFormSnapshot = ref('')
   const visibleModal = ref(false)
   const modalType = ref('')
   const formData = reactive({
@@ -91,7 +98,16 @@
     ]
   })
 
-  const isButtonDisabled = button => button.id !== 'cancel' && isFormDataIncomplete()
+  // Only saved data can be printed, so the paper always matches the database
+  const canPrint = computed(() => {
+    return isCorrectionMode.value && getFormSnapshot() === savedFormSnapshot.value
+  })
+
+  const isButtonDisabled = button => {
+    if (button.id === 'cancel') return false
+    if (button.id === 'print') return !canPrint.value
+    return isFormDataIncomplete()
+  }
 
   const isFormDataIncomplete = () => {
     let isReceiptDataEmpty = formData.receiptData.some(receipt => isReceiptIncomplete(receipt))
@@ -107,6 +123,11 @@
 
   const handleBtnClick = button => {
     let btnId = button.id
+
+    if (btnId === 'print') {
+      window.print()
+      return
+    }
 
     if (btnId === 'save' || btnId === 'cancel') {
       modalType.value = getModalType(btnId)
@@ -129,6 +150,8 @@
     }))
   })
 
+  const getFormSnapshot = () => JSON.stringify(toReceiptPayload(formData))
+
   const fillForm = receipt => {
     formData.createdDate = new Date(receipt.createdDate)
     formData.guestName = receipt.guestName
@@ -145,12 +168,10 @@
   }
 
   const saveReceipt = async payload => {
-    if (!isCorrectionMode.value) {
-      await addReceipt(payload)
-      return
-    }
+    const res = isCorrectionMode.value
+      ? await correctReceipt(receiptId.value, payload)
+      : await addReceipt(payload)
 
-    const res = await correctReceipt(receiptId.value, payload)
     if (res?.success) {
       goToListPage()
     }
@@ -182,6 +203,7 @@
 
     loadedReceipt.value = receipt
     fillForm(receipt)
+    savedFormSnapshot.value = getFormSnapshot()
   })
 </script>
 

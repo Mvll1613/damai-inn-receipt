@@ -7,4 +7,12 @@ const toDateString = (date) => {
   return `${year}-${month}-${day}`
 }
 
-export { toDateString }
+const formatDisplayDate = (date, monthFormat = 'long') => {
+  return new Date(date).toLocaleDateString('id-ID', {
+    year: 'numeric',
+    month: monthFormat,
+    day: 'numeric'
+  })
+}
+
+export { toDateString, formatDisplayDate }

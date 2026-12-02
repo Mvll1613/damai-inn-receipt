@@ -5,7 +5,7 @@
         Total harga kamar
       </span>
       <span class="price">
-        Rp {{ formatPrice(totalRoomPrice) }}
+        Rp {{ formatPrice(totals.roomPrice) }}
       </span>
     </div>
 
@@ -15,7 +15,7 @@
         <i>(Rp 70.000 per unit)</i>
       </span>
       <span class="price">
-        Rp {{ formatPrice(totalExtraBeds) }}
+        Rp {{ formatPrice(totals.extraBedPrice) }}
       </span>
     </div>
 
@@ -25,7 +25,7 @@
         <i>(Sebelum pajak)</i>
       </span>
       <span class="label">
-        Rp {{ formatPrice(totalPriceBeforeTax) }}
+        Rp {{ formatPrice(totals.priceBeforeTax) }}
       </span>
     </div>
     
@@ -34,7 +34,7 @@
         Pajak (10%)
       </span>
       <span class="price">
-        Rp {{ formatPrice(totalTax) }}
+        Rp {{ formatPrice(totals.tax) }}
       </span>
     </div>
 
@@ -43,49 +43,22 @@
         GRAND TOTAL
       </span>
       <span class="main-value">
-        Rp {{ formatPrice(grandTotal) }}
+        Rp {{ formatPrice(totals.grandTotal) }}
       </span>
     </div>
   </div>
 </template>
 
 <script setup>
-  import { computed, toRef } from 'vue'
+  import { computed } from 'vue'
   import { formatPrice } from '@/utils/price-formats'
+  import { calculateReceiptTotals } from '@/utils/receipt-totals'
 
   const props = defineProps({
     receiptData: Object
   })
 
-  const receipts = toRef(props, 'receiptData')
-
-  const totalRoomPrice = computed(() => {
-    let result = receipts.value?.reduce((total, receipt) => {
-      return total + countTotalRoomPrice(receipt.pricePerNight, receipt.stayDuration)
-    }, 0)
-
-    return result || 0
-  })
-
-  const totalExtraBeds = computed(() => {
-    let result = receipts.value?.reduce((total, receipt) => {
-      return total + countExtraBedPrice(receipt.extraBeds)
-    }, 0)
-
-    return result || 0
-  })
-
-  const totalPriceBeforeTax = computed(() => totalRoomPrice.value + totalExtraBeds.value)
-  const totalTax = computed(() => totalPriceBeforeTax.value * 0.1)
-  const grandTotal = computed(() => totalPriceBeforeTax.value + totalTax.value)
-
-  const countTotalRoomPrice = (pricePerNight, duration) => {
-    return parseInt(pricePerNight) * parseInt(duration)
-  }
-
-  const countExtraBedPrice = extraBeds => {
-    return 70000 * parseInt(extraBeds)
-  }
+  const totals = computed(() => calculateReceiptTotals(props.receiptData))
 </script>
 
 <style lang="scss" scoped>
