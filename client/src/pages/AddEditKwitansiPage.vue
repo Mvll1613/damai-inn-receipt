@@ -1,37 +1,37 @@
 <template>
   <div class="add-edit-kwitansi-page">
-    <div class="add-edit-kwitansi-page__header">
-      <div class="title-section">
-        <span class="page-title">{{ pageTitle }}</span>
-        <KwitansiStatusTag
-          v-if="isViewMode && loadedReceipt"
-          :voided-at="loadedReceipt.voidedAt"
-          :replaced-by-id="loadedReceipt.replacedById"
-        />
-      </div>
-      <div
-        v-if="!isViewMode"
-        class="button-section"
-      >
-        <Button
-          v-for="button in buttonList"
-          class="button-section__button"
-          raised
-          :class="{'disabled': isButtonDisabled(button)}"
-          :key="button.id"
-          :label="button.label"
-          :severity="button.severity"
-          :variant="button.variant"
-          :disabled="isButtonDisabled(button)"
-          @click="handleBtnClick(button)"
-        />
-      </div>
+    <div class="title-section">
+      <span class="page-title">{{ pageTitle }}</span>
+      <KwitansiStatusTag
+        v-if="isViewMode && loadedReceipt"
+        :voided-at="loadedReceipt.voidedAt"
+        :replaced-by-id="loadedReceipt.replacedById"
+      />
     </div>
 
     <AddEditKwitansiForm
+      class="form-section"
       :form-data="formData"
       :disabled="isViewMode"
     />
+
+    <div
+      v-if="!isViewMode"
+      class="button-section"
+    >
+      <Button
+        v-for="button in buttonList"
+        class="button-section__button"
+        raised
+        :class="{'disabled': isButtonDisabled(button)}"
+        :key="button.id"
+        :label="button.label"
+        :severity="button.severity"
+        :variant="button.variant"
+        :disabled="isButtonDisabled(button)"
+        @click="handleBtnClick(button)"
+      />
+    </div>
   </div>
 
   <ConfirmationModal
@@ -209,32 +209,74 @@
 
 <style lang="scss" scoped>
   .add-edit-kwitansi-page {
-    @include flex-layout(column, 32px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'title actions'
+      'form form';
+    align-items: center;
+    gap: 32px 24px;
 
-    &__header {
-      @include flex-layout();
-      justify-content: space-between;
+    .title-section {
+      @include flex-layout(row, 16px);
+      grid-area: title;
       align-items: center;
+    }
+
+    .page-title {
+      @include font('heading-1');
+    }
+
+    .form-section {
+      grid-area: form;
+    }
+
+    .button-section {
+      @include flex-layout(row, 24px);
+      grid-area: actions;
+
+      &__button {
+        width: 144px;
+        height: 48px;
+      }
+
+      .disabled {
+        cursor: not-allowed
+      }
+    }
+
+    @include compact-layout {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'title'
+        'form'
+        'actions';
+      gap: 16px;
 
       .title-section {
-        @include flex-layout(row, 16px);
-        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
       }
 
       .page-title {
-        @include font('heading-1');
+        @include font('heading-2');
       }
 
+      // Bleeds into the layout padding so the sticky bar spans the content width and meets the footer
       .button-section {
-        @include flex-layout(row, 24px);
-  
-        &__button {
-          width: 144px;
-          height: 48px;
-        }
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        gap: 8px;
+        margin: 0 -16px -32px;
+        padding: 12px 16px;
+        border-top: 1px solid #E2E8F0;
+        background-color: white;
 
-        .disabled {
-          cursor: not-allowed
+        &__button {
+          flex: 1;
+          width: auto;
+          height: 44px;
         }
       }
     }

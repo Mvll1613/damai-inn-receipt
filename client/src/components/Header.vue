@@ -55,6 +55,18 @@
       width: 135px;
       height: 30px;
     }
+
+    @include compact-layout {
+      padding: 12px 16px;
+
+      img {
+        width: 234px;
+      }
+
+      .img-small {
+        width: 135px;
+      }
+    }
   }
 
   .bordered {

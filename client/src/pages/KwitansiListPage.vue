@@ -11,7 +11,8 @@
       />
     </div>
 
-    <KwitansiList
+    <component
+      :is="isCompactLayout ? KwitansiCardList : KwitansiList"
       @on-filter-change="onFilterChange"
       @on-sort-change="onSortChange"
       @on-void-click="openVoidModal"
@@ -25,6 +26,8 @@
       :rows="pagination.limit"
       :total-records="receiptPagination?.totalRecords"
       :rows-per-page-options="[10, 50, 100]"
+      :template="PAGINATOR_TEMPLATE"
+      current-page-report-template="Halaman {currentPage} dari {totalPages}"
       @page="onPageChange"
     />
   </div>
@@ -42,13 +45,21 @@
   import { useRouter } from 'vue-router'
   import { storeToRefs } from 'pinia'
   import { useReceiptStore } from '@/stores/receiptStore'
+  import { useCompactLayout } from '@/composables/useCompactLayout'
 
   import Button from 'primevue/button'
   import Paginator from 'primevue/paginator'
   import KwitansiList from '@/components/KwitansiList.vue'
+  import KwitansiCardList from '@/components/KwitansiCardList.vue'
   import ConfirmationModal from '@/components/base/ConfirmationModal.vue'
 
+  const PAGINATOR_TEMPLATE = {
+    '1023px': 'PrevPageLink CurrentPageReport NextPageLink',
+    default: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown'
+  }
+
   const router = useRouter()
+  const isCompactLayout = useCompactLayout()
   const { getReceiptList, voidReceipt } = useReceiptStore()
   const { receiptPagination } = storeToRefs(useReceiptStore())
 
@@ -145,6 +156,19 @@
 
       &__button {
         height: 48px;
+      }
+    }
+
+    @include compact-layout {
+      &__header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        margin-bottom: 16px;
+
+        & .page-title {
+          @include font('heading-2');
+        }
       }
     }
   }

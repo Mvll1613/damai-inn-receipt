@@ -23,5 +23,20 @@
     &__address {
       @include font('body-medium');
     }
+
+    @include compact-layout {
+      flex-direction: column;
+      gap: 4px;
+      padding: 20px 16px;
+
+      &__copyright {
+        @include font('body-bold');
+      }
+
+      &__address {
+        color: #D4D4D4;
+        @include font('small-regular');
+      }
+    }
   }
 </style>

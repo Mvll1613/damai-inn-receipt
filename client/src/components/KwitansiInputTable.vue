@@ -16,7 +16,7 @@
   <div class="kwitansi-input-table">
     <table>
       <tbody>
-        <tr>
+        <tr class="header-row">
           <th class="required">No. Kamar</th>
           <th class="required">Tipe Kamar</th>
           <th class="required">Check-In</th>
@@ -41,7 +41,9 @@
           v-for="(data, index) in receiptData"
           :key="index"
         >
-          <td id="room-number">
+          <td class="room-title">Kamar {{ index + 1 }}</td>
+          <td class="room-number">
+            <span class="field-label required">No. kamar</span>
             <InputMessage>
               <template #input-field>
                 <InputText
@@ -53,7 +55,8 @@
               </template>
             </InputMessage>
           </td>
-          <td id="room-type">
+          <td class="room-type">
+            <span class="field-label required">Tipe kamar</span>
             <InputMessage>
               <template #input-field>
                 <Select
@@ -68,7 +71,8 @@
               </template>
             </InputMessage>
           </td>
-          <td id="check-in">
+          <td class="check-in">
+            <span class="field-label required">Check-in</span>
             <InputMessage>
               <template #input-field>
                 <DatePicker
@@ -82,7 +86,8 @@
               </template>
             </InputMessage>
           </td>
-          <td id="check-out">
+          <td class="check-out">
+            <span class="field-label required">Check-out</span>
             <InputMessage>
               <template #input-field>
                 <DatePicker
@@ -96,10 +101,12 @@
               </template>
             </InputMessage>
           </td>
-          <td id="stay-duration">
+          <td class="stay-duration">
+            <span class="field-label">Durasi inap</span>
             {{ data.stayDuration }} malam
           </td>
-          <td id="price-per-night">
+          <td class="price-per-night">
+            <span class="field-label required">Harga per malam</span>
             <InputMessage>
               <template #input-field>
                 <InputNumber
@@ -115,7 +122,8 @@
               </template>
             </InputMessage>
           </td>
-          <td id="extra-beds">
+          <td class="extra-beds">
+            <span class="field-label required">Extra bed</span>
             <InputMessage>
               <template #input-field>
                 <InputNumber
@@ -130,9 +138,10 @@
           </td>
           <td
             v-if="!disabled"
-            id="delete-btn"
+            class="delete-btn"
           >
             <Button
+              aria-label="Hapus kamar"
               icon="pi pi-trash"
               variant="text"
               severity="danger"
@@ -272,14 +281,94 @@
     td {
       padding: 16px 8px;
       border-bottom: 2px solid #D4D4D4;
+    }
 
-      &:nth-child(8) {
-        text-align: center;
-      }
+    .delete-btn {
+      text-align: center;
+    }
+
+    .room-title,
+    .field-label {
+      display: none;
     }
 
     .btn-disabled {
       cursor: not-allowed;
+    }
+
+    @include compact-layout {
+      overflow-x: visible;
+
+      table,
+      tbody {
+        display: block;
+        min-width: 0;
+      }
+
+      .header-row {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          'title delete'
+          'room-number room-type'
+          'check-in check-out'
+          'price price'
+          'duration extra-beds';
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 16px;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        background-color: white;
+      }
+
+      td {
+        padding: 0;
+        border-bottom: none;
+      }
+
+      .room-title {
+        display: block;
+        grid-area: title;
+        align-self: center;
+        @include font('body-bold');
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 6px;
+        @include font('small-medium');
+      }
+
+      .room-number { grid-area: room-number; }
+      .room-type { grid-area: room-type; }
+      .check-in { grid-area: check-in; }
+      .check-out { grid-area: check-out; }
+      .price-per-night { grid-area: price; }
+      .stay-duration { grid-area: duration; }
+      .extra-beds { grid-area: extra-beds; }
+
+      .delete-btn {
+        grid-area: delete;
+        justify-self: end;
+      }
+
+      :deep(.p-datepicker) {
+        width: 100%;
+      }
+
+      :deep(.p-datepicker-input) {
+        padding-left: 10px;
+        padding-right: 30px;
+      }
+
+      :deep(.p-datepicker-input-icon-container) {
+        inset-inline-end: 8px;
+      }
     }
   }
 </style>

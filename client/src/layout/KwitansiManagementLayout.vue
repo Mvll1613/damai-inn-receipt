@@ -17,6 +17,14 @@
     &__content {
       min-height: 100vh;
       padding: 48px;
+
+      @include compact-layout {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 16px 32px;
+      }
     }
   }
 </style>

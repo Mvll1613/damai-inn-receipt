@@ -15,4 +15,13 @@ const formatDisplayDate = (date, monthFormat = 'long') => {
   })
 }
 
-export { toDateString, formatDisplayDate }
+const formatDateWithDay = date => {
+  return new Date(date).toLocaleDateString('id-ID', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long'
+  })
+}
+
+export { toDateString, formatDisplayDate, formatDateWithDay }

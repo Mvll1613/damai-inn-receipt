@@ -92,9 +92,41 @@
       padding-bottom: 24px;
       border-bottom: 2px dashed #D4D4D4;
     }
+
+    @include compact-layout {
+      gap: 12px;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+
+      &__item {
+        gap: 12px;
+
+        & .label {
+          @include font('body-bold');
+        }
+
+        & .main-value {
+          @include font('heading-4');
+        }
+
+        & .price {
+          font-size: 16px;
+        }
+      }
+
+      & .price-before-tax {
+        padding-bottom: 12px;
+      }
+    }
   }
 
   i {
     @include font('body-medium');
+
+    @include compact-layout {
+      @include font('small-medium');
+    }
   }
 </style>

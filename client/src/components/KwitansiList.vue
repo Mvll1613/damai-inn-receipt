@@ -58,7 +58,7 @@
         :showFilterMenu="false"
       >
         <template #body="{ data }">
-          {{ formatDate(data.created_date) }}
+          {{ formatDateWithDay(data.created_date) }}
         </template>
 
         <template #filter="{ filterModel, filterCallback }">
@@ -115,7 +115,7 @@
   import { storeToRefs } from 'pinia'
   import { useReceiptStore } from '@/stores/receiptStore'
   import { FilterMatchMode } from '@primevue/core/api'
-  import { toDateString } from '@/utils/time-formats'
+  import { formatDateWithDay, toDateString } from '@/utils/time-formats'
   import { formatReceiptNumber } from '@/utils/receipt-formats'
 
 
@@ -163,15 +163,6 @@
 
     return rawFilters
   })
-  
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('id-ID', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      weekday: 'long'
-    })
-  }
 
   const handleClearText = (filterModel, filterCallback) => {
     filterModel.value = null

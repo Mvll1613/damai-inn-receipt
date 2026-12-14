@@ -66,5 +66,30 @@
       width: 570px;
       height: 80px;
     };
+
+    @include compact-layout {
+      &__content {
+        box-sizing: border-box;
+        max-width: 640px;
+        margin: 0 auto 28px;
+        padding: 0 16px;
+        gap: 16px;
+        align-items: stretch;
+
+        & .title {
+          margin-bottom: 8px;
+          @include font('heading-2');
+        }
+
+        & .button-label {
+          @include font('body-bold');
+        }
+      }
+
+      :deep(.p-button) {
+        width: 100%;
+        height: 56px;
+      }
+    }
   }
 </style>

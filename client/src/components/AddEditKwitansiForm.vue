@@ -95,5 +95,40 @@
         color: red;
       }
     }
+
+    @include compact-layout {
+      border: none;
+
+      &__input-field {
+        padding: 0;
+      }
+
+      &__header {
+        gap: 16px;
+        margin-bottom: 16px;
+
+        .recipient-detail {
+          flex-direction: column;
+          gap: 16px;
+          padding: 16px;
+          border: 1px solid #E2E8F0;
+          border-radius: 8px;
+          background-color: white;
+
+          &__container {
+            min-width: 0;
+          }
+
+          :deep(.p-datepicker),
+          :deep(.p-inputtext) {
+            width: 100%;
+          }
+        }
+
+        .label {
+          @include font('small-medium');
+        }
+      }
+    }
   }
 </style>
